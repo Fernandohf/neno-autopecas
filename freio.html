@@ -27,20 +27,14 @@
 <link rel="preload" as="image" href="assets/hero-fachada.webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 
-<!-- =====================================================================
-     GOOGLE ADS — TAG DE CONVERSÃO (placeholder)
-     1) Descomente o bloco abaixo e troque AW-XXXXXXXXX pelo ID da conta.
-     2) Em Ferramentas > Conversões, crie 3 ações de conversão
-        (WhatsApp, Ligar, Ver rota) e cole cada rótulo no objeto
-        NENO_CONVERSOES no fim desta página.
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18395381679"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'AW-XXXXXXXXX');
+  gtag('config', 'AW-18395381679');
 </script>
-     ===================================================================== -->
 
 <script type="application/ld+json">
 {
@@ -819,13 +813,13 @@
 
   /* ---------------------------------------------------------------
      A) CONVERSÕES DO GOOGLE ADS
-     Troque os rótulos abaixo pelos das 3 ações de conversão criadas
-     na conta. Formato: 'AW-XXXXXXXXX/YYYYYYYY'.
+     Gerado a partir de ADS_CONVERSOES em build.py. Rótulo vazio =
+     o clique ainda vira evento nomeado, mas não conta conversão.
      --------------------------------------------------------------- */
   var NENO_CONVERSOES = {
-    whatsapp: 'AW-XXXXXXXXX/YYYYYYYY',  /* conversão "Clique no WhatsApp" */
-    ligar:    'AW-XXXXXXXXX/YYYYYYYY',  /* conversão "Clique para ligar"  */
-    rota:     'AW-XXXXXXXXX/YYYYYYYY'   /* conversão "Clique em ver rota" */
+    whatsapp: '',
+    ligar:    '',
+    rota:     ''
   };
 
   var grupo = document.body.getAttribute('data-grupo') || 'index';
@@ -834,15 +828,18 @@
     var alvo = ev.target.closest ? ev.target.closest('[data-cta]') : null;
     if (!alvo) return;
     var acao = alvo.getAttribute('data-cta');
-    if (!NENO_CONVERSOES[acao]) return;
+    if (!(acao in NENO_CONVERSOES)) return;
+    var rotulo = NENO_CONVERSOES[acao];
 
     if (typeof window.gtag === 'function') {
-      window.gtag('event', 'conversion', {
-        send_to: NENO_CONVERSOES[acao],
-        value: 1.0,
-        currency: 'BRL',
-        transaction_id: ''
-      });
+      if (rotulo) {
+        window.gtag('event', 'conversion', {
+          send_to: rotulo,
+          value: 1.0,
+          currency: 'BRL',
+          transaction_id: ''
+        });
+      }
       window.gtag('event', 'contato_' + acao, { metodo: acao, grupo_anuncio: grupo });
     }
     if (window.dataLayer) {

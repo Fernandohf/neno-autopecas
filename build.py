@@ -16,6 +16,21 @@ CIDADE_UF = "Pau dos Ferros - RN, 59900-000"
 INSTAGRAM = "https://www.instagram.com/nenopecaspdf/"
 FACEBOOK = "https://www.facebook.com/nenoautopecaspdf"
 
+# ------------------------------------------------------ Google Ads (conversão)
+# ID da conta, em Ferramentas > Tag do Google. Vazio = nenhuma tag é emitida.
+ADS_ID = "AW-18395381679"
+
+# Rótulos das 3 ações de conversão criadas em Ferramentas > Conversões.
+# Formato completo, com o ID na frente: "AW-18395381679/AbCdEfGhIjKlMnOp".
+# Enquanto ficarem vazios o clique ainda dispara o evento nomeado
+# (contato_whatsapp, contato_ligar, contato_rota) e o push no dataLayer —
+# só não conta conversão no Ads. Preencher assim que as ações existirem.
+ADS_CONVERSOES = {
+    "whatsapp": "",   # conversão "Clique no WhatsApp"
+    "ligar": "",      # conversão "Clique para ligar"
+    "rota": "",       # conversão "Clique em ver rota"
+}
+
 # coordenadas exatas do pino do Perfil da Empresa no Google
 LAT, LNG = -6.1180038, -38.2055928
 
@@ -553,6 +568,30 @@ def tiras_html():
     return '   <ul class="tiras">\n%s\n   </ul>' % lis
 
 
+def ads_tag_html():
+    """Bloco gtag.js do Google Ads. String vazia quando ADS_ID não está definido."""
+    if not ADS_ID:
+        return ("<!-- Google Ads: defina ADS_ID em build.py para emitir a tag "
+                "de conversão. -->")
+    return f"""<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={ADS_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{ADS_ID}');
+</script>"""
+
+
+def ads_conversoes_js():
+    """Objeto JS com os rótulos de conversão, um por linha, já indentado."""
+    linhas = []
+    for acao in ("whatsapp", "ligar", "rota"):
+        rotulo = ADS_CONVERSOES.get(acao, "")
+        linhas.append("    %-9s '%s'," % (acao + ":", rotulo))
+    return "\n".join(linhas).rstrip(",")
+
+
 # ------------------------------------------------------------------ template
 def pagina(v):
     canonical = DOMINIO + "/" + ("" if v["slug"] == "index" else v["slug"] + ".html")
@@ -586,20 +625,7 @@ def pagina(v):
 <link rel="preload" as="image" href="assets/hero-fachada.webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 
-<!-- =====================================================================
-     GOOGLE ADS — TAG DE CONVERSÃO (placeholder)
-     1) Descomente o bloco abaixo e troque AW-XXXXXXXXX pelo ID da conta.
-     2) Em Ferramentas > Conversões, crie 3 ações de conversão
-        (WhatsApp, Ligar, Ver rota) e cole cada rótulo no objeto
-        NENO_CONVERSOES no fim desta página.
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){{dataLayer.push(arguments);}}
-  gtag('js', new Date());
-  gtag('config', 'AW-XXXXXXXXX');
-</script>
-     ===================================================================== -->
+{ads_tag_html()}
 
 <script type="application/ld+json">
 {jsonld(v)}
@@ -903,13 +929,11 @@ def pagina(v):
 
   /* ---------------------------------------------------------------
      A) CONVERSÕES DO GOOGLE ADS
-     Troque os rótulos abaixo pelos das 3 ações de conversão criadas
-     na conta. Formato: 'AW-XXXXXXXXX/YYYYYYYY'.
+     Gerado a partir de ADS_CONVERSOES em build.py. Rótulo vazio =
+     o clique ainda vira evento nomeado, mas não conta conversão.
      --------------------------------------------------------------- */
   var NENO_CONVERSOES = {{
-    whatsapp: 'AW-XXXXXXXXX/YYYYYYYY',  /* conversão "Clique no WhatsApp" */
-    ligar:    'AW-XXXXXXXXX/YYYYYYYY',  /* conversão "Clique para ligar"  */
-    rota:     'AW-XXXXXXXXX/YYYYYYYY'   /* conversão "Clique em ver rota" */
+{ads_conversoes_js()}
   }};
 
   var grupo = document.body.getAttribute('data-grupo') || 'index';
@@ -918,15 +942,18 @@ def pagina(v):
     var alvo = ev.target.closest ? ev.target.closest('[data-cta]') : null;
     if (!alvo) return;
     var acao = alvo.getAttribute('data-cta');
-    if (!NENO_CONVERSOES[acao]) return;
+    if (!(acao in NENO_CONVERSOES)) return;
+    var rotulo = NENO_CONVERSOES[acao];
 
     if (typeof window.gtag === 'function') {{
-      window.gtag('event', 'conversion', {{
-        send_to: NENO_CONVERSOES[acao],
-        value: 1.0,
-        currency: 'BRL',
-        transaction_id: ''
-      }});
+      if (rotulo) {{
+        window.gtag('event', 'conversion', {{
+          send_to: rotulo,
+          value: 1.0,
+          currency: 'BRL',
+          transaction_id: ''
+        }});
+      }}
       window.gtag('event', 'contato_' + acao, {{ metodo: acao, grupo_anuncio: grupo }});
     }}
     if (window.dataLayer) {{
