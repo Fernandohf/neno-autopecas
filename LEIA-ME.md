@@ -14,26 +14,31 @@ linha-pesada.html   MB 1113, D20, C10, F1000 e trator
 styles.css          CSS compartilhado pelas 6
 assets/             fotos reais da loja + ícone
 build.py            gerador (edite aqui e rode `python build.py` para refazer as 6)
+sitemap.xml         gerado pelo build — não edite à mão
+robots.txt          gerado pelo build — aponta pro sitemap
 ```
+
+O `build.py` gera as 6 páginas **mais** o `sitemap.xml` e o `robots.txt`. Os dois
+saem do mesmo `DOMINIO`, então trocar a variável e rodar o build mantém tudo
+coerente de uma vez só.
 
 ## ANTES DE PUBLICAR — falta 1 coisa (o Ads)
 
-### 1. Trocar o domínio  —  provisoriamente resolvido
-`DOMINIO`, em `build.py`, está em `https://fernandohf.github.io/neno-autopecas`
-(GitHub Pages). Ela alimenta o `canonical`, o `og:url` e o JSON-LD, e o gerador
-já monta o caminho de subpasta certo — o `index` vira a barra da pasta.
+### 1. Domínio  —  resolvido
 
-Quando o domínio próprio for registrado, troque a variável, rode
-`python build.py` e cadastre o domínio em **Settings → Pages → Custom domain**.
-O GitHub passa a redirecionar o `github.io` para ele com 301, então o que já
-tiver sido indexado migra sozinho.
+`DOMINIO`, em `build.py`, está em `https://nenoautopecaspdf.com.br` — o domínio
+próprio, já registrado e apontado (o `CNAME` do repositório tem esse valor).
+Ele alimenta o `canonical`, o `og:url`, o JSON-LD e o `sitemap.xml`.
 
-O valor original era `https://www.nenoautopecas.com.br` — **esse domínio é de
-terceiros** (titular "Neno Auto Peças Ltda.", CNPJ 38.928.016/0001-31, expira em
-17/03/2027, estacionado na Hostinger sem site). Confira esse CNPJ com o da loja:
-se bater, o domínio já é do cliente e é só apontar o DNS. Se não bater, estavam
-livres na última consulta: `autopecasneno.com.br`, `nenoautopecaspdf.com.br`
-(combina com o Instagram `@nenopecaspdf`) e o `nenoautopecas.com`.
+Conferido em 31/08/2026: o apex responde 200 em HTTPS, e tanto
+`fernandohf.github.io/neno-autopecas` quanto `www.nenoautopecaspdf.com.br`
+redirecionam pro apex. Ou seja, existe **um** endereço canônico e nenhum
+conteúdo duplicado entre hosts.
+
+> Histórico: o valor original era `https://www.nenoautopecas.com.br`, que é de
+> terceiros (titular "Neno Auto Peças Ltda.", CNPJ 38.928.016/0001-31, expira em
+> 17/03/2027). Se algum dia esse CNPJ bater com o da loja, dá pra migrar — mas
+> só com 301 do domínio atual pro novo, nunca trocando a variável e pronto.
 
 ### 2. Colar o snippet do Google Ads
 No `<head>` de cada página tem um bloco comentado. Descomente, troque
@@ -55,6 +60,44 @@ margem de R$ 53, separar as três é o que vai dizer qual grupo paga a conta.
 > Os dois pontos acima são o que sobrou. Imagens, logo, cor da marca, pino do
 > mapa e avaliações **já estão prontos e com dado real** — veja abaixo de onde
 > cada um veio.
+
+### 3. Verificar o domínio no Search Console
+
+Nada do SEO rende sem isso: é o Search Console que recebe o `sitemap.xml` e
+mostra o que o Google indexou. O DNS do domínio está no **Registro.br** (os
+servidores são `e.sec.dns.br` e `f.sec.dns.br`, o DNS gratuito deles), então o registro de
+verificação se cria lá mesmo, não na Hostinger nem em outro painel.
+
+1. Em <https://search.google.com/search-console>, clique em **Adicionar
+   propriedade** e escolha a coluna da **esquerda, "Domínio"** — não a de URL.
+   Digite `nenoautopecaspdf.com.br`, sem `https://` e sem `www`.
+2. O Google devolve um registro TXT parecido com
+   `google-site-verification=xxxxxxxxxxxxxxxxxxxxxxxx`. Copie o valor inteiro.
+3. Entre em <https://registro.br>, abra o domínio e vá em **Editar zona DNS**.
+4. Adicione uma linha: campo do nome **vazio** (ou `@`, que é o próprio
+   domínio), tipo **TXT**, valor = a string que o Google deu, entre aspas se o
+   painel pedir. **Não apague os registros A existentes** — são os quatro IPs
+   `185.199.108-111.153` que apontam pro GitHub Pages; mexer neles derruba o site.
+5. Salve e volte no Search Console pra clicar em **Verificar**. O TTL da zona é
+   de 15 minutos; se falhar na primeira, espere e tente de novo.
+
+Feito isso, em **Sitemaps** envie `sitemap.xml` (só o nome do arquivo, o painel
+já completa o domínio).
+
+> Por que "Domínio" e não "Prefixo de URL": a propriedade de domínio cobre de
+> uma vez o apex, o `www` e o `http`/`https`. Como o `www` e o `github.io`
+> redirecionam pro apex, é a única forma de ver tudo num relatório só.
+
+## Uma coisa que foi removida de propósito
+
+O JSON-LD **não** traz mais `aggregateRating` nem `review`. A regra do Google é
+que review "self-serving" — a nota da própria empresa, marcada no site dela —
+não vale pra `LocalBusiness`: não gera estrela na busca e ainda arrisca ação
+manual em dados estruturados.
+
+A nota continua **visível na página**, em HTML normal, com as avaliações reais.
+Quem alimenta a estrela na busca é o Perfil da Empresa no Google, não a marcação
+do site — então na prática não se perde nada.
 
 ## O que mudou nesta revisão
 

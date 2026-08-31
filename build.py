@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Gera as 6 páginas da landing da Neno Autopeças a partir de um único template."""
-import os, json, html
+import os, json, html, datetime
 from urllib.parse import quote
 
 SAIDA = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------- dados fixos
-DOMINIO = "https://fernandohf.github.io/neno-autopecas"   # provisório: GitHub Pages. Trocar pelo domínio próprio quando definido.
+DOMINIO = "https://nenoautopecaspdf.com.br"   # domínio próprio, já ativo. O github.io e o www redirecionam pra cá.
 ZAP_NUM = "5584999675667"
 ZAP_VIS = "(84) 99967-5667"
 FIXO_TEL = "+558433512392"
@@ -120,6 +120,174 @@ FAMILIAS = [
                 "Freio, suspensão, embreagem e arrefecimento dessas linhas"],
          zap="Preciso de peça de linha pesada"),
 ]
+
+# Cada família tem uma página dedicada. O mapa alimenta os links internos do
+# catálogo e do rodapé — sem eles as 5 páginas de linha ficam órfãs, sem
+# nenhum caminho de rastreio a partir da home.
+PAGINAS = [
+    ("index",        "Autopeças em Pau dos Ferros"),
+    ("freio",        "Freio: pastilha, tambor e disco"),
+    ("suspensao",    "Suspensão: amortecedor, pivô e bandeja"),
+    ("embreagem",    "Embreagem: kit e cilindros"),
+    ("arrefecimento","Arrefecimento: radiador e bomba d'água"),
+    ("linha-pesada", "Linha pesada: MB 1113, D20, C10, F1000"),
+]
+
+def url_pagina(slug):
+    return "/" if slug == "index" else slug + ".html"
+
+
+# ------------------------------------------------- conteúdo exclusivo por página
+# As 6 páginas compartilham catálogo, galeria, avaliações, mapa e FAQ. Sem um
+# bloco próprio elas ficam quase idênticas entre si e o Google trata as internas
+# como cópia da home. Cada entrada abaixo existe só na página da sua linha.
+EXCLUSIVO = {
+    "embreagem": dict(
+        olho="Sinais no dia a dia",
+        titulo="Quando o kit de embreagem pede troca",
+        intro=("Embreagem raramente quebra de uma vez: ela avisa por semanas. Reconhecer o sinal "
+               "cedo costuma ser a diferença entre trocar só o kit e ter que mexer também no "
+               "volante do motor."),
+        sinais=[
+            ("Motor acelera e o carro não anda junto",
+             "Disco gasto patinando. É o sinal mais claro de kit no fim, e o que mais aparece "
+             "aqui no balcão."),
+            ("Pedal duro ou afundando sozinho",
+             "Quase sempre é o cilindro mestre ou o auxiliar, não o kit. Vale conferir antes de "
+             "gastar com a embreagem inteira."),
+            ("Barulho de rolamento quando pisa no pedal",
+             "Atuador do kit. Vem no conjunto: trocar só o rolamento sem o disco costuma dar "
+             "serviço dobrado dali a pouco."),
+            ("Cheiro de queimado em subida ou no engarrafamento",
+             "Material de atrito superaquecido. Se já aconteceu mais de uma vez, o disco "
+             "dificilmente volta ao normal."),
+        ],
+        fecho=("Pra conferir o kit certo a gente precisa do modelo, do ano e do motor \u2014 em "
+               "muito carro o mesmo ano tem dois diâmetros de disco diferentes. Manda no "
+               "WhatsApp que a gente checa a aplicação antes de separar a peça."),
+    ),
+    "suspensao": dict(
+        olho="Sinais no dia a dia",
+        titulo="Como saber o que gastou na suspensão",
+        intro=("Suspensão é a linha que mais gasta na estrada do Alto Oeste. Nem sempre é o "
+               "amortecedor: barulho parecido sai de pivô, bieleta e rolamento, e cada um tem "
+               "preço bem diferente."),
+        sinais=[
+            ("Carro continua balançando depois da lombada",
+             "Amortecedor sem carga. Se troca, troca aos pares no mesmo eixo \u2014 um novo com "
+             "um velho desequilibra a frenagem."),
+            ("Zoada seca ao passar em buraco",
+             "Costuma ser bieleta ou pivô, peças baratas que muita gente troca junto com o "
+             "amortecedor pra não voltar na oficina duas vezes."),
+            ("Ronco contínuo que aumenta com a velocidade",
+             "Rolamento de roda. O som muda quando você esterça pra um lado \u2014 é assim que "
+             "dá pra separar de barulho de pneu."),
+            ("Volante puxando ou pneu comendo de um lado",
+             "Terminal de direção ou bandeja com folga. Depois de trocar, alinhamento não é "
+             "opcional."),
+        ],
+        fecho=("Amortecedor, pivô, bandeja, terminal, bieleta, rolamento e cubo a gente tem no "
+               "balcão pras linhas mais rodadas da região. Diz o carro e o ano que respondemos "
+               "na hora o que está na prateleira."),
+    ),
+    "freio": dict(
+        olho="Sinais no dia a dia",
+        titulo="Freio: o que dá pra esperar e o que não dá",
+        intro=("Freio é a única linha que a gente pede pra ninguém deixar pra depois. As outras "
+               "peças custam dinheiro quando falham; essa custa outra coisa."),
+        sinais=[
+            ("Chiado agudo ao frear",
+             "Indicador de desgaste da pastilha encostando no disco. É um aviso proposital do "
+             "fabricante: ainda dá pra rodar poucos dias, não semanas."),
+            ("Barulho de metal raspando",
+             "Passou do ponto. A essa altura o disco quase sempre já foi junto, e o serviço "
+             "dobra de preço."),
+            ("Pedal baixo ou que vai ao fundo",
+             "Ar no sistema ou cilindro mestre vazando. Não é caso de completar fluido e seguir "
+             "viagem."),
+            ("Volante tremendo na frenagem",
+             "Disco empenado. Retífica resolve só quando ainda há espessura \u2014 vale medir "
+             "antes de decidir."),
+        ],
+        fecho=("Pastilha, tambor, disco, sapata, lona e cilindro mestre saem daqui com nota e "
+               "garantia do fabricante. Trabalhamos original e paralela, e dizemos qual é qual "
+               "com a marca na mão antes de você escolher."),
+    ),
+    "arrefecimento": dict(
+        olho="Sinais no dia a dia",
+        titulo="Carro fervendo: por onde começar",
+        intro=("No calor daqui o sistema de arrefecimento trabalha no limite o ano inteiro. "
+               "Superaquecer uma vez já é motivo pra investigar \u2014 a conta de um motor com "
+               "cabeçote empenado não se compara à de um radiador."),
+        sinais=[
+            ("Ponteiro subindo só no trânsito",
+             "Eletroventilador que não liga. Pode ser a ventoinha, o sensor ou o relê \u2014 os "
+             "três são bem mais baratos que o radiador."),
+            ("Marca d'água no chão onde o carro dormiu",
+             "Radiador furado ou mangote ressecado. Vale olhar a mangueira antes: às vezes é só "
+             "ela."),
+            ("Aquece rápido e o reservatório ferve",
+             "Válvula termostática travada fechada. Peça pequena, efeito grande."),
+            ("Água sumindo sem poça no chão",
+             "Pode estar indo pro motor. Esse é o caso de parar o carro e levar na oficina, não "
+             "de completar e seguir."),
+        ],
+        fecho=("Radiador, eletroventilador, bomba d'água, válvula termostática e mangote a gente "
+               "confere pelo modelo, ano e motor. Manda no WhatsApp que respondemos na hora se "
+               "tem no balcão."),
+    ),
+    "linha-pesada": dict(
+        olho="O que a gente segura em estoque",
+        titulo="Por que linha antiga sumiu do mercado",
+        intro=("MB 1113, D20, C10, F1000, Cargo e trator são linhas que a maioria das lojas "
+               "parou de estocar. Não é falta de procura: é que o giro é lento e ninguém quer "
+               "dinheiro parado na prateleira. A gente escolheu segurar."),
+        sinais=[
+            ("Mercedes-Benz 1113",
+             "Freio, embreagem e suspensão da linha, com as peças que costumam faltar na "
+             "região."),
+            ("GM A10, C10, D10, D20, C20 e C40",
+             "A família que mais sai daqui em linha antiga. Boa parte da roça do Alto Oeste "
+             "ainda roda nessas."),
+            ("Ford F1000 e Ford Cargo",
+             "Freio, suspensão e arrefecimento. Item de motor a gente confere caso a caso antes "
+             "de prometer."),
+            ("Trator",
+             "Atendemos o que é peça de linha comum. Pra item específico de implemento, manda a "
+             "foto da peça velha que a gente diz se consegue."),
+        ],
+        fecho=("Nessas linhas o site normalmente cobra mais de 15 dias de frete, quando tem. Se "
+               "você trabalha com o veículo, manda o que precisa no WhatsApp: a gente procura na "
+               "prateleira e devolve a foto da peça."),
+    ),
+}
+
+
+def exclusivo_html(slug):
+    """Seção própria da página. Vazia na home, que já tem conteúdo de sobra."""
+    d = EXCLUSIVO.get(slug)
+    if not d:
+        return ""
+    linhas = "\n".join(
+        '    <div class="sinal revelar"><h3>%s</h3><p>%s</p></div>'
+        % (html.escape(t), html.escape(txt)) for t, txt in d["sinais"])
+    return f"""
+<!-- 5b. CONTEUDO EXCLUSIVO DA LINHA -->
+<section class="sinais">
+ <div class="env">
+  <div class="cabeca-sec revelar">
+   <span class="olho">{html.escape(d['olho'])}</span>
+   <h2>{html.escape(d['titulo'])}</h2>
+   <p class="apoio">{html.escape(d['intro'])}</p>
+  </div>
+  <div class="sinais-grade">
+{linhas}
+  </div>
+  <p class="apoio pequeno">{html.escape(d['fecho'])}</p>
+ </div>
+</section>
+"""
+
 
 # ------------------------------------------------------------------ variantes
 VARIANTES = [
@@ -433,20 +601,11 @@ def jsonld(v):
             {"@type": "OpeningHoursSpecification",
              "dayOfWeek": ["Saturday"], "opens": "07:00", "closes": "12:00"},
         ],
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": NOTA_NUM,
-            "reviewCount": QTD_AVALIACOES,
-            "bestRating": "5",
-            "worstRating": "1",
-        },
-        "review": [
-            {"@type": "Review",
-             "author": {"@type": "Person", "name": a["nome"]},
-             "reviewRating": {"@type": "Rating", "ratingValue": str(a["nota"]), "bestRating": "5"},
-             "reviewBody": a["texto"]}
-            for a in AVALIACOES
-        ],
+        # Sem aggregateRating/review de propósito. O Google não aceita review
+        # "self-serving" — a nota da própria empresa, marcada no site dela —
+        # pra LocalBusiness: não gera estrela na busca e ainda arrisca ação
+        # manual em dados estruturados. A nota real continua na página, em
+        # HTML visível, e vem do Perfil da Empresa, que é quem o Google lê.
         "areaServed": [{"@type": "City", "name": c, "addressRegion": "RN"}
                        for c in ["Pau dos Ferros"] + CIDADES],
         "sameAs": [FACEBOOK, INSTAGRAM],
@@ -468,26 +627,31 @@ def jsonld_faq():
 
 
 # ------------------------------------------------------------------- blocos
-def bloco_familia(f, destaque):
+def bloco_familia(f, destaque, slug):
     aberto = " open" if destaque == f["key"] else ""
     classe = "familia familia-destaque" if destaque == f["key"] else "familia"
     itens = "\n".join("      <li>%s</li>" % html.escape(i) for i in f["itens"])
+    # Link interno pra pagina da familia; omitido quando ja estamos nela.
+    ver = ""
+    if f["key"] != slug:
+        ver = ('\n      <a class="familia-ver" href="%s">Ver tudo de %s em Pau dos Ferros</a>'
+               % (url_pagina(f["key"]), html.escape(f["nome"].lower())))
     return f"""    <details class="{classe}" id="{f['anchor']}"{aberto}>
      <summary>{html.escape(f['nome'])}</summary>
      <div class="familia-corpo">
       <ul class="lista-pecas">
 {itens}
       </ul>
-      <a class="btn btn-zap" href="{zap_url(f['zap'])}" data-cta="whatsapp" rel="noopener">{IC_ZAP} Perguntar se tem — {html.escape(f['nome'].lower())}</a>
+      <a class="btn btn-zap" href="{zap_url(f['zap'])}" data-cta="whatsapp" rel="noopener">{IC_ZAP} Perguntar se tem — {html.escape(f['nome'].lower())}</a>{ver}
      </div>
     </details>"""
 
 
-def catalogo(destaque):
+def catalogo(destaque, slug):
     ordem = FAMILIAS[:]
     if destaque:
         ordem.sort(key=lambda f: 0 if f["key"] == destaque else 1)
-    return "\n".join(bloco_familia(f, destaque) for f in ordem)
+    return "\n".join(bloco_familia(f, destaque, slug) for f in ordem)
 
 
 FAQ = [
@@ -568,6 +732,40 @@ def tiras_html():
     return '   <ul class="tiras">\n%s\n   </ul>' % lis
 
 
+def rodape_nav_html(slug):
+    """Links pras 6 paginas. A pagina atual vira <strong>, sem autolink."""
+    itens = []
+    for destino, rotulo in PAGINAS:
+        if destino == slug:
+            itens.append('     <li><strong aria-current="page">%s</strong></li>'
+                         % html.escape(rotulo))
+        else:
+            itens.append('     <li><a href="%s">%s</a></li>'
+                         % (url_pagina(destino), html.escape(rotulo)))
+    return ('  <nav class="rodape-nav" aria-label="Peças por linha">\n'
+            '   <h3>Peças por linha</h3>\n'
+            '   <ul>\n%s\n   </ul>\n  </nav>' % "\n".join(itens))
+
+
+def jsonld_breadcrumb(v):
+    """Trilha Home > Linha. So faz sentido nas paginas internas."""
+    if v["slug"] == "index":
+        return ""
+    titulo = dict(PAGINAS)[v["slug"]]
+    dados = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Autopeças em Pau dos Ferros",
+             "item": DOMINIO + "/"},
+            {"@type": "ListItem", "position": 2, "name": titulo,
+             "item": DOMINIO + "/" + url_pagina(v["slug"])},
+        ],
+    }
+    return ('<script type="application/ld+json">\n%s\n</script>\n'
+            % json.dumps(dados, ensure_ascii=False, indent=1))
+
+
 def ads_tag_html():
     """Bloco gtag.js do Google Ads. String vazia quando ADS_ID não está definido."""
     if not ADS_ID:
@@ -619,11 +817,14 @@ def pagina(v):
 <meta property="og:image" content="{DOMINIO}/assets/fachada.webp">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:alt" content="Fachada da Neno Autopeças, loja de autopeças na Av. Senador Dinarte Mariz, em Pau dos Ferros">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{FAVICON}">
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <link rel="preload" as="image" href="assets/hero-fachada.webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
 
 {ads_tag_html()}
 
@@ -633,6 +834,7 @@ def pagina(v):
 <script type="application/ld+json">
 {jsonld_faq()}
 </script>
+{jsonld_breadcrumb(v)}
 </head>
 <body data-grupo="{v['slug']}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -740,10 +942,11 @@ def pagina(v):
    <p class="apoio">Toque na família para ver a lista. Não achou o item? Pergunte no WhatsApp — a
       prateleira é maior que a lista.</p>
   </div>
-{catalogo(v['destaque'])}
+{catalogo(v['destaque'], v['slug'])}
  </div>
 </section>
 
+{exclusivo_html(v['slug'])}
 <!-- 6. MODELOS ATENDIDOS -->
 <section>
  <div class="env">
@@ -916,6 +1119,7 @@ def pagina(v):
     </div>
    </div>
   </div>
+{rodape_nav_html(v['slug'])}
   <p class="rodape-fim">© <span id="ano">2026</span> Neno Autopeças Ltda · {ENDERECO}, {CIDADE_UF} ·
      Loja física de autopeças em Pau dos Ferros, atendendo o Alto Oeste potiguar.</p>
  </div>
@@ -1105,3 +1309,41 @@ for v in VARIANTES:
     with open(caminho, "w", encoding="utf-8") as fh:
         fh.write(pagina(v))
     print(v["slug"] + ".html", os.path.getsize(caminho), "bytes")
+
+
+# ------------------------------------------------------ sitemap.xml e robots.txt
+# Sem eles o Google depende so de link externo pra achar as paginas internas.
+# A data de modificacao sai do proprio arquivo gerado agora ha pouco.
+def escreve_sitemap():
+    linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for v in VARIANTES:
+        arq = os.path.join(SAIDA, v["slug"] + ".html")
+        data = datetime.date.fromtimestamp(os.path.getmtime(arq)).isoformat()
+        # A home vale mais que as paginas de linha na hierarquia do site.
+        prio = "1.0" if v["slug"] == "index" else "0.8"
+        linhas += [" <url>",
+                   "  <loc>%s/%s</loc>" % (DOMINIO, url_pagina(v["slug"]).lstrip("/")),
+                   "  <lastmod>%s</lastmod>" % data,
+                   "  <changefreq>monthly</changefreq>",
+                   "  <priority>%s</priority>" % prio,
+                   " </url>"]
+    linhas.append("</urlset>")
+    conteudo = "\n".join(linhas) + "\n"
+    with open(os.path.join(SAIDA, "sitemap.xml"), "w", encoding="utf-8") as fh:
+        fh.write(conteudo)
+    print("sitemap.xml", len(conteudo.encode("utf-8")), "bytes")
+
+
+def escreve_robots():
+    conteudo = ("User-agent: *\n"
+                "Allow: /\n"
+                "\n"
+                "Sitemap: %s/sitemap.xml\n" % DOMINIO)
+    with open(os.path.join(SAIDA, "robots.txt"), "w", encoding="utf-8") as fh:
+        fh.write(conteudo)
+    print("robots.txt", len(conteudo.encode("utf-8")), "bytes")
+
+
+escreve_sitemap()
+escreve_robots()

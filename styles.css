@@ -357,6 +357,20 @@ section   { padding: 46px 0; }
    9. CARTÕES
    -------------------------------------------------------------------------- */
 .cartoes { display: grid; gap: 14px; }
+
+/* sinais: bloco exclusivo de cada página de linha */
+.sinais-grade { display: grid; gap: 14px; margin-top: 4px; }
+.sinal {
+  background: var(--papel);
+  border: 1px solid var(--cinza-borda);
+  border-left: 3px solid var(--laranja);
+  border-radius: var(--raio-p);
+  padding: 18px 18px 16px;
+  box-shadow: var(--sombra-1);
+}
+.sinal h3 { margin: 0 0 6px; font-size: 1rem; }
+.sinal p { margin: 0; color: var(--cinza-texto); font-size: .95rem; }
+.sinais .apoio.pequeno { margin-top: 20px; }
 .cartao {
   position: relative;
   background: var(--papel);
@@ -441,6 +455,18 @@ section   { padding: 46px 0; }
 .familia[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .familia[open] > summary { background: var(--laranja-fundo); }
 .familia-corpo { padding: 4px 18px 18px; }
+/* link interno pra pagina da familia — fecha o corpo do <details> */
+.familia-ver {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--laranja-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.familia-ver:hover { color: var(--laranja); }
+
 .familia-destaque { border-color: var(--laranja); box-shadow: 0 0 0 3px rgba(237,122,22,.15), var(--sombra-1); }
 /* a família em destaque tem de vencer a regra de [open] acima */
 .familia-destaque > summary,
@@ -683,6 +709,29 @@ section   { padding: 46px 0; }
   padding: 8px 14px; font-size: .87rem; font-weight: 700; text-decoration: none; color: #e8ebf2;
 }
 .rodape-links svg { width: 16px; height: 16px; fill: currentColor; }
+/* nav de rodape: liga as 6 paginas entre si em toda a navegacao */
+.rodape-nav {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,.14);
+}
+.rodape-nav h3 { margin: 0 0 12px; }
+.rodape-nav ul {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0; margin: 0; list-style: none;
+}
+.rodape-nav a,
+.rodape-nav strong {
+  display: inline-block;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: .87rem; font-weight: 700;
+  text-decoration: none; color: #e8ebf2;
+}
+.rodape-nav a:hover { border-color: var(--laranja); color: #fff; }
+.rodape-nav strong { background: rgba(255,255,255,.1); color: #fff; }
+
 .nao-trabalhamos {
   border: 1px solid rgba(255,255,255,.16);
   border-radius: var(--raio);
@@ -748,6 +797,7 @@ section   { padding: 46px 0; }
   .tiras { grid-template-columns: repeat(4, 1fr); margin-top: 34px; }
   .provas-grade { grid-template-columns: repeat(4, 1fr); }
   .cartoes { grid-template-columns: repeat(3, 1fr); }
+  .sinais-grade { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .avaliacoes { grid-template-columns: repeat(4, 1fr); }
   .rodape-blocos { grid-template-columns: 1.3fr 1fr 1.1fr; }
 
