@@ -26,9 +26,9 @@ ADS_ID = "AW-18395381679"
 # (contato_whatsapp, contato_ligar, contato_rota) e o push no dataLayer —
 # só não conta conversão no Ads. Preencher assim que as ações existirem.
 ADS_CONVERSOES = {
-    "whatsapp": "",   # conversão "Clique no WhatsApp"
-    "ligar": "",      # conversão "Clique para ligar"
-    "rota": "",       # conversão "Clique em ver rota"
+    "whatsapp": "AW-18395381679/eP0VCMzsooYdEK__zMNE",   # conversão "Clique no WhatsApp"
+    "ligar": "AW-18395381679/23MgCM_sooYdEK__zMNE",      # conversão "Clique para ligar"
+    "rota": "AW-18395381679/KF26CNLsooYdEK__zMNE",       # conversão "Clique em ver rota"
 }
 
 # coordenadas exatas do pino do Perfil da Empresa no Google
