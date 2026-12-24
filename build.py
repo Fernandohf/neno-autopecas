@@ -13,7 +13,7 @@ FIXO_TEL = "+558433512392"
 FIXO_VIS = "(84) 3351-2392"
 ENDERECO = "Av. Senador Dinarte Mariz, 632 — São Benedito"
 CIDADE_UF = "Pau dos Ferros - RN, 59900-000"
-INSTAGRAM = "https://www.instagram.com/nenopecaspdf/"
+INSTAGRAM = "https://www.instagram.com/nenoautopecaspdf/"
 FACEBOOK = "https://www.facebook.com/nenoautopecaspdf"
 
 # ------------------------------------------------------ Google Ads (conversão)
