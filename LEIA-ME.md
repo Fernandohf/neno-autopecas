@@ -22,6 +22,14 @@ O `build.py` gera as 6 páginas **mais** o `sitemap.xml` e o `robots.txt`. Os do
 saem do mesmo `DOMINIO`, então trocar a variável e rodar o build mantém tudo
 coerente de uma vez só.
 
+## Onde fica esta pasta
+
+O clone fica em `nenoautopecas/site` (antes de 24/12/2026, em
+`site_neno_autopecas`). Continua um repositório próprio, `neno-autopecas`,
+porque o GitHub Pages publica o `main` a partir da raiz: push no `main` é
+publicação. O plano do Google Ads e o brief do site estão em `../decisoes/`, e
+os logos e fotos originais em `../design/`.
+
 ## ANTES DE PUBLICAR — falta 1 coisa (o Ads)
 
 ### 1. Domínio  —  resolvido
